@@ -1,0 +1,32 @@
+name: The News Shorts — Daily Video
+
+on:
+  schedule:
+    # Runs every day at 9:00 AM UTC (adjust to your timezone)
+    - cron: '0 9 * * *'
+  workflow_dispatch:  # Also allows manual trigger from GitHub UI
+
+jobs:
+  publish-video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run automation
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          NOTION_ROOT_PAGE: ${{ secrets.NOTION_ROOT_PAGE }}
+          DESCRIPT_TOKEN: ${{ secrets.DESCRIPT_TOKEN }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          STORY_INDEX: '0'   # Change to 1, 2, 3 for other stories
+        run: python main.py
